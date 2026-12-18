@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101827"><meta name="description" content="Private offline TAT practice app">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>TAT Practice</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#131e30;--panel2:#1a2940;--line:#2a3a52;--muted:#9aabc2;--text:#f4f7fb;--accent:#d8e4f5;--blue:#7db4ff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px system-ui,-apple-system,Segoe UI,sans-serif}button,input,textarea{font:inherit}button{border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:12px;padding:12px 16px;font-weight:600}button.primary{background:#e7eef8;color:#101827;border-color:#e7eef8}button:disabled{opacity:.4}.screen{min-height:100dvh;padding:20px;max-width:900px;margin:auto}.top{display:flex;align-items:center;justify-content:space-between;gap:12px}.brand{font-size:20px;font-weight:750;letter-spacing:.2px}.sub{color:var(--muted);font-size:13px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin-top:18px}.hero{padding:26px 4px 8px}.hero h1{font-size:clamp(28px,6vw,42px);line-height:1.08;margin:8px 0 12px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}.actions button{min-height:56px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:16px}.stat{background:var(--panel2);border-radius:12px;padding:12px}.stat b{display:block;font-size:22px}.stat span{font-size:12px;color:var(--muted)}.field{display:grid;gap:7px;margin:14px 0}.field label{color:var(--muted);font-size:13px}.field input{width:100%;background:#0d1727;color:var(--text);border:1px solid var(--line);padding:12px;border-radius:10px}.toggle{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--line)}.toggle input{width:20px;height:20px}.hidden{display:none!important}
+#practice{max-width:none;padding:10px 14px;display:flex;flex-direction:column;height:100dvh;min-height:0}#practice .top{flex:0 0 auto}.test-meta{color:var(--muted);font-size:13px;text-align:center}.stage{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;margin:8px 0;overflow:hidden;background:#080e18;border:1px solid #43516a;border-radius:12px;padding:7px}.stage img{display:block;max-width:100%;max-height:100%;width:auto;height:auto;object-fit:contain;border:1px solid #64748b;border-radius:2px}.writing{width:min(760px,100%);height:100%;display:flex;flex-direction:column;gap:10px}.writing h2{margin:0;font-size:20px}.writing textarea{flex:1;min-height:100px;resize:none;background:#111c2d;color:var(--text);border:1px solid var(--line);border-radius:12px;padding:14px;line-height:1.5}.bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}.timer{font-variant-numeric:tabular-nums;font-size:13px;color:var(--muted)}.controls{display:flex;gap:8px;flex-wrap:wrap}.controls button{padding:10px 13px}.phase-label{font-size:12px;letter-spacing:1px;text-transform:uppercase;color:var(--blue);font-weight:700}.blankmark{color:#53657d;font-size:12px;letter-spacing:2px}.progress{height:4px;background:#26354a;border-radius:9px;overflow:hidden;margin-top:8px}.progress>i{display:block;height:100%;background:#a9c7ef;width:0%}
+@media (orientation:landscape) and (max-height:600px){#practice{padding:6px 12px}.stage{margin:5px 0}.top .brand{font-size:16px}.controls button{padding:7px 11px}.stage img{max-height:calc(100dvh - 110px)}}
+@media(max-width:520px){.screen{padding:16px}.actions{grid-template-columns:1fr}.stats{gap:6px}.stat{padding:10px}.stat b{font-size:19px}#practice{padding:8px}.stage{padding:4px}}
+</style></head>
+<body>
+<section id="home" class="screen">
+ <div class="top"><div><div class="brand">TAT PRACTICE</div><div class="sub">Private practice · works offline</div></div><button id="settingsBtn">Settings</button></div>
+ <div class="hero"><div class="phase-label">Thematic Apperception Test</div><h1>Train with a focused TAT session.</h1><div class="sub">137 pictures · 11 pictures per set · one blank slide after each set.</div></div>
+ <div class="panel"><div class="top"><b>Your practice</b><span class="sub" id="resumeText">Ready to begin</span></div><div class="stats"><div class="stat"><b>137</b><span>Pictures</span></div><div class="stat"><b>11</b><span>Per set</span></div><div class="stat"><b id="savedCount">0</b><span>Stories saved</span></div></div>
+ <div class="actions"><button class="primary" id="startTest">Start timed test</button><button id="manualBtn">Manual practice</button></div></div>
+ <div class="panel"><b>Timed test sequence</b><p class="sub">25 seconds to observe each picture, then 3 minutes 50 seconds to write. After every 11 pictures, a blank slide appears for 10 seconds.</p><p class="sub">Your stories and settings are saved on this device.</p></div>
+ <div class="sub" style="text-align:center;margin:18px 0">TAT only · No account · No analytics</div>
+</section>
+<section id="practice" class="hidden">
+ <div class="top"><div><div class="brand">TAT PRACTICE</div><div class="test-meta" id="position">Picture 1 of 137</div></div><div class="controls"><button id="exitBtn">Exit</button></div></div>
+ <div class="progress"><i id="progressFill"></i></div>
+ <div class="bar"><span class="phase-label" id="phaseLabel">Observe</span><span class="timer" id="timerText"></span></div>
+ <div class="stage" id="stage"><img id="picture" alt="TAT picture"></div>
+ <div class="bar"><div class="sub" id="hint">Observe the picture carefully.</div><div class="controls"><button id="prevBtn">Previous</button><button id="skipBtn">Skip phase</button><button id="nextBtn">Next</button></div></div>
+</section>
+<dialog id="settingsDialog" style="background:#131e30;color:#f4f7fb;border:1px solid #2a3a52;border-radius:18px;width:min(92vw,460px);padding:20px">
+ <div class="top"><h2 style="margin:0">Settings</h2><button id="closeSettings">Close</button></div>
+ <div class="field"><label for="observeSecs">Picture observation (seconds)</label><input id="observeSecs" type="number" min="1" max="600" value="25"></div>
+ <div class="field"><label for="writeSecs">Story writing (seconds)</label><input id="writeSecs" type="number" min="1" max="1800" value="230"></div>
+ <div class="field"><label for="blankSecs">Blank slide display (seconds)</label><input id="blankSecs" type="number" min="1" max="600" value="10"></div>
+ <div class="toggle"><span>Show countdown timer</span><input id="showTimer" type="checkbox"></div>
+ <div class="toggle"><span>Auto-advance timed phases</span><input id="autoAdvance" type="checkbox" checked></div>
+ <button class="primary" id="saveSettings" style="width:100%;margin-top:18px">Save settings</button>
+ <p class="sub">Default: 25s observe · 3m 50s write · 10s blank slide.</p>
+</dialog>
+<script>
+const TOTAL=137, PER_SET=11, $=id=>document.getElementById(id);
+const defaults={observe:25,write:230,blank:10,showTimer:false,auto:true};
+let cfg={...defaults,...JSON.parse(localStorage.getItem('tatSettings')||'{}')};
+let mode='test',index=0,phase='observe',remaining=25,interval=null,manualStarted=false;
+let stories=JSON.parse(localStorage.getItem('tatStories')||'{}');
+let progress=JSON.parse(localStorage.getItem('tatProgress')||'{"index":0}');
+const imgPath=n=>`images/tat-${String(n).padStart(3,'0')}.jpg`;
+function saveStories(){localStorage.setItem('tatStories',JSON.stringify(stories));$('savedCount').textContent=Object.keys(stories).filter(k=>stories[k]?.trim()).length}
+function storyKey(n){return String(n)}
+function saveCurrentStory(){const el=$('storyInput');if(el){stories[storyKey(index+1)]=el.value;saveStories()}}
+function stopClock(){if(interval){clearInterval(interval);interval=null}}
+function startClock(){stopClock();if(mode!=='test'||!cfg.auto)return;interval=setInterval(()=>{remaining--;renderTimer();if(remaining<=0){stopClock();advancePhase()}},1000)}
+function setPhase(p){saveCurrentStory();phase=p;remaining=p==='observe'?cfg.observe:cfg.write;render();startClock()}
+function advancePhase(){if(phase==='observe')setPhase('write');else if(phase==='setblank'){if(index+1>=TOTAL){finishTest();return}index++;setPhase('observe')}else{saveCurrentStory();if((index+1)%PER_SET===0||index===TOTAL-1){phase='setblank';remaining=cfg.blank;render();startClock()}else{index++;setPhase('observe')}}}
+function finishTest(){stopClock();saveCurrentStory();$('phaseLabel').textContent='Set complete';$('hint').textContent='You have completed this set. Continue when ready.';$('stage').innerHTML='<div class="blankmark">SET COMPLETE</div>';$('skipBtn').textContent='Next set';$('skipBtn').onclick=()=>{index=Math.min(TOTAL-1,index);setPhase('observe')};}
+function render(){
+ $('position').textContent=`Picture ${index+1} of ${TOTAL} · Set ${Math.floor(index/PER_SET)+1}`;
+ $('progressFill').style.width=`${(index+1)/TOTAL*100}%`;
+ $('stage').innerHTML='';
+ if(phase==='observe'){$('phaseLabel').textContent='Observe';const im=document.createElement('img');im.id='picture';im.alt=`TAT picture ${index+1}`;im.src=imgPath(index+1);$('stage').appendChild(im);$('hint').textContent='Observe the picture carefully.';$('skipBtn').textContent='Start writing';}
+ else if(phase==='write'){$('phaseLabel').textContent='Write your story';$('hint').textContent='Write your story for this picture.';const wrap=document.createElement('div');wrap.className='writing';wrap.innerHTML=`<h2>Picture ${index+1} — Your story</h2><textarea id="storyInput" placeholder="Write your story here…"></textarea>`;$('stage').appendChild(wrap);$('storyInput').value=stories[storyKey(index+1)]||'';$('storyInput').addEventListener('input',saveCurrentStory);$('skipBtn').textContent='Next picture';}
+ else {$('phaseLabel').textContent='Blank slide';$('hint').textContent='This is the blank slide after the 11 pictures.';$('stage').innerHTML='<div class="blankmark">BLANK SLIDE</div>';$('skipBtn').textContent='Finish blank slide';}
+ $('timerText').textContent=cfg.showTimer?format(remaining):'';
+ $('prevBtn').disabled=index===0;$('nextBtn').textContent=index===TOTAL-1?'Finish':'Next';
+}
+function format(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`}
+function renderTimer(){$('timerText').textContent=cfg.showTimer?format(remaining):''}
+function showPractice(m){mode=m;index=m==='test'?Math.min(progress.index||0,TOTAL-1):0;phase='observe';remaining=cfg.observe;$('home').classList.add('hidden');$('practice').classList.remove('hidden');document.documentElement.requestFullscreen?.().catch(()=>{});screen.orientation?.lock?.('landscape').catch(()=>{});render();if(mode==='test')startClock();else stopClock();}
+function exit(){stopClock();saveCurrentStory();if(mode==='test'){progress.index=index;localStorage.setItem('tatProgress',JSON.stringify(progress))}document.exitFullscreen?.().catch(()=>{});screen.orientation?.unlock?.();$('practice').classList.add('hidden');$('home').classList.remove('hidden');$('resumeText').textContent=`Last position: picture ${index+1}`;$('skipBtn').onclick=skipPhase;}
+function skipPhase(){if(mode==='manual'){if(phase==='observe')setPhase('write');else{index=Math.min(TOTAL-1,index+1);setPhase('observe')}}else if(phase==='setblank'){stopClock();if(index+1>=TOTAL){finishTest();return}index++;phase='observe';remaining=cfg.observe;render();startClock()}else advancePhase()}
+$('startTest').onclick=()=>showPractice('test');$('manualBtn').onclick=()=>showPractice('manual');$('exitBtn').onclick=exit;$('skipBtn').onclick=skipPhase;
+$('nextBtn').onclick=()=>{saveCurrentStory();if(index<TOTAL-1){index++;setPhase('observe')}else finishTest()};$('prevBtn').onclick=()=>{saveCurrentStory();index=Math.max(0,index-1);setPhase('observe')};
+$('settingsBtn').onclick=()=>{$('observeSecs').value=cfg.observe;$('writeSecs').value=cfg.write;$('blankSecs').value=cfg.blank;$('showTimer').checked=cfg.showTimer;$('autoAdvance').checked=cfg.auto;$('settingsDialog').showModal()};$('closeSettings').onclick=()=>$('settingsDialog').close();
+$('saveSettings').onclick=()=>{cfg={observe:clamp($('observeSecs').value,1,600),write:clamp($('writeSecs').value,1,1800),blank:clamp($('blankSecs').value,1,600),showTimer:$('showTimer').checked,auto:$('autoAdvance').checked};localStorage.setItem('tatSettings',JSON.stringify(cfg));$('settingsDialog').close();if(!$('practice').classList.contains('hidden')){remaining=phase==='observe'?cfg.observe:phase==='write'?cfg.write:cfg.blank;render();if(mode==='test')startClock()}};
+function clamp(v,min,max){return Math.max(min,Math.min(max,parseInt(v,10)||min))}
+$('savedCount').textContent=Object.keys(stories).filter(k=>stories[k]?.trim()).length;
+$('resumeText').textContent=`Continue from picture ${(progress.index||0)+1}`;
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
